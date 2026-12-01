@@ -28,23 +28,7 @@ class App < Sinatra::Base
         ap @categories
         erb(:'categories/index')
     end
-
-    get '/todos/:id' do | id |
-        @todo = db.execute("SELECT * FROM todos WHERE id=?", id).first
-        @category = db.execute("SELECT * FROM categories WHERE id=?", @todo[category_id])
-        ap @todo
-        ap @categories
-        erb(:'todos/show')
-    end
-
-    get '/categories/:id' do | id |
-        @todos = db.execute("SELECT * FROM todos WHERE category_id=?", id).first
-        @category = db.execute("SELECT * FROM categories WHERE id=?", id).first
-        ap @todos
-        ap @category
-        erb(:'categories/show')
-    end
-
+    
     get '/todos/new' do 
         @categories = db.execute("SELECT * FROM categories ORDER BY name ASC")
         ap @categories
@@ -55,18 +39,37 @@ class App < Sinatra::Base
         erb(:'categories/new')
     end
 
+    get '/todos/:id' do | id |
+        @todo = db.execute("SELECT * FROM todos WHERE id=?", id).first
+        @category = db.execute("SELECT * FROM categories WHERE id=?", @todo['category_id']).first
+        ap @todo
+        ap @category
+        erb(:'todos/show')
+    end
+
+    get '/categories/:id' do | id |
+        @todos = db.execute("SELECT * FROM todos WHERE category_id=?", id)
+        @category = db.execute("SELECT * FROM categories WHERE id=?", id).first
+        ap @todos
+        ap @category
+        erb(:'categories/show')
+    end
+
+
     get '/todos/:id/edit' do | id |
-        @todo = db.execute("SELECT * FROM todos WHERE id=?", id)
+        @todo = db.execute("SELECT * FROM todos WHERE id=?", id).first
         @categories = db.execute("SELECT * FROM categories")
         ap @todo
         ap @categories
+        erb(:'todos/edit')
     end
 
     get '/categories/:id/edit' do | id |
         @todos = db.execute("SELECT * FROM todos")
-        @category = db.execute("SELECT * FROM categories WHERE id=?", id)
+        @category = db.execute("SELECT * FROM categories WHERE id=?", id).first
         ap @todos
         ap @category
+        erb(:'categories/edit')
     end
 
     post '/todos' do
@@ -84,7 +87,7 @@ class App < Sinatra::Base
         c_name = params[:'category_name']
         c_description = params[:'category_description']
         c_todos = params[:'category_todos']
-        db.execute("INSERT INTO categories (name, description) VALUES (?,?)", [c_name, c_description, [category_todos]])
+        db.execute("INSERT INTO categories (name, description) VALUES (?,?)", [c_name, c_description])
         redirect("/categories")
     end
 
@@ -104,7 +107,7 @@ class App < Sinatra::Base
         t_description = params[:'todo_description']
         t_completed = params[:'todo_completed']
         t_category = params[:'todo_category']
-        db.execute("UPDATE todo SET name=?, description=?, completed=?, category_id=? WHERE id=?", [t_name, t_description, t_completed, t_category, id])
+        db.execute("UPDATE todos SET name=?, description=?, completed=?, category_id=? WHERE id=?", [t_name, t_description, t_completed, t_category, id])
         redirect("/todos")
     end
 
@@ -113,7 +116,7 @@ class App < Sinatra::Base
         c_name = params[:'category_name']
         c_description = params[:'category_description']
         c_todos = params[:'category_todos']
-        db.execute("UPDATE category SET name=?, description=?, todos=? WHERE id=?", [c_name, c_description, [c_todos], id])
+        db.execute("UPDATE categories SET name=?, description=? WHERE id=?", [c_name, c_description, id])
         redirect("/categories")
     end
 
